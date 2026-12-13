@@ -1,0 +1,14 @@
+FrigoChef — fichiers de l'application
+
+À mettre TOUS dans le même dossier, à la racine de ton site :
+  index.html                 l'application
+  manifest.json              installation sur l'écran d'accueil
+  sw.js                      mode hors connexion (changer VERSION à chaque mise à jour)
+  icon-192.png, icon-512.png, icon-512-maskable.png, apple-touch-icon.png   icônes
+
+Important :
+- Le site doit être en HTTPS (GitHub Pages, Netlify, Vercel...), sinon l'installation
+  et le mode hors connexion ne fonctionnent pas.
+- Ouvrir index.html directement depuis le téléphone fonctionne, mais sans installation
+  ni hors connexion.
+- Après une mise à jour, ouvre l'app deux fois pour que la nouvelle version s'active.
