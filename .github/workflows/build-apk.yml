@@ -1,0 +1,53 @@
+name: Construire l'APK Android
+
+# Se lance à la main : onglet Actions > "Construire l'APK Android" > Run workflow
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Préparer le projet Android
+        run: |
+          mkdir www
+          cp index.html manifest.json sw.js icon-192.png icon-512.png icon-512-maskable.png apple-touch-icon.png www/
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap init FrigoChef com.frigochef.app --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Mettre l'icône de l'appli (facultatif)
+        continue-on-error: true
+        run: |
+          mkdir -p assets
+          convert icon-512-maskable.png -resize 1024x1024 assets/icon-only.png
+          npm install @capacitor/assets
+          npx capacitor-assets generate --android --iconBackgroundColor '#FEFEFE' --iconBackgroundColorDark '#FEFEFE'
+
+      - name: Compiler l'APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Publier l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FrigoChef-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
